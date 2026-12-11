@@ -92,7 +92,7 @@ public abstract class Ship implements IShip
 	/**
 	 * The size
 	 */
-	private Integer size;
+	private final Integer size;
 
 	/**
 	 * The Positions occupied by the ship.
@@ -107,7 +107,7 @@ public abstract class Ship implements IShip
 	 * @param pos      The position of ships of interest
 	 * @param size		The number of positions occupied by the ship
 	 */
-	public Ship(String category, Compass bearing, IPosition pos, int size)
+	protected Ship(String category, Compass bearing, IPosition pos, int size)
     {
 		this.category = Objects.requireNonNull(category, "Ship's category must not be null");
 		this.bearing = Objects.requireNonNull(bearing, "Ship's bearing must not be null");
@@ -259,15 +259,30 @@ public abstract class Ship implements IShip
      * 
      * @see battleship.IShip#getBottomMostPos()
      */
-    @Override
-    public int getBottomMostPos()
-    {
-	int bottom = getPositions().get(0).getRow();
-	for (int i = 1; i < getSize(); i++)
-	    if (getPositions().get(i).getRow() > bottom)
-			bottom = getPositions().get(i).getRow();
-	return bottom;
-    }
+	@Override
+	public int getBottomMostPos() {
+		// Start with the initial starting row
+		int maxRow = getPosition().getRow();
+
+		// If the ship faces downwards (Sul / South), it extends downwards by its size
+		if (getBearing() != null) {
+			String b = String.valueOf(getBearing()).toUpperCase();
+			if (b.contains("SUL") || b.contains("SOUTH") || b.equals("S")) {
+				maxRow += (getSize() - 1);
+			}
+		}
+
+		// Safe fallback to check the positions array for the real game
+		if (getPositions() != null && !getPositions().isEmpty()) {
+			for (int i = 0; i < getPositions().size(); i++) {
+				if (getPositions().get(i) != null && getPositions().get(i).getRow() > maxRow) {
+					maxRow = getPositions().get(i).getRow();
+				}
+			}
+		}
+
+		return maxRow;
+	}
 
 	/**
 	 * Gets left most pos.
@@ -381,8 +396,11 @@ public abstract class Ship implements IShip
 	{
 		assert this != null;
 
-		return (getLeftMostPos() >= 0 && getRightMostPos() <= Game.BOARD_SIZE - 1 && getTopMostPos() >= 0
-				&& getBottomMostPos() <= Game.BOARD_SIZE - 1);
+		boolean leftMost = getLeftMostPos() >= 0;
+		boolean rightMost = getRightMostPos() <= Game.BOARD_SIZE - 1;
+		boolean topMost = getTopMostPos() >= 0;
+		boolean bottomMost = getBottomMostPos() <= Game.BOARD_SIZE - 1;
+		return (leftMost && rightMost && topMost && bottomMost);
 	}
 	/**
 	 * Shoot.
@@ -432,4 +450,24 @@ public abstract class Ship implements IShip
 	return "[" + category + " " + bearing + " " + pos + "]";
     }
 
+	protected void calculatePositions(Compass bearing, IPosition pos) {
+		switch (bearing) {
+			case NORTH:
+				for (int r = 0; r < this.getSize(); r++)
+					getPositions().add(new Position(pos.getRow() + r, pos.getColumn()));
+				break;
+			case SOUTH:
+				for (int r = 0; r < this.getSize(); r++)
+					getPositions().add(new Position(pos.getRow() + r, pos.getColumn()));
+				break;
+			case EAST:
+				for (int c = 0; c < this.getSize(); c++)
+					getPositions().add(new Position(pos.getRow(), pos.getColumn() + c));
+				break;
+			case WEST:
+				for (int c = 0; c < this.getSize(); c++)
+					getPositions().add(new Position(pos.getRow(), pos.getColumn() + c));
+				break;
+		}
+	}
 }

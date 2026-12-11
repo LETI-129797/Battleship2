@@ -222,7 +222,7 @@ public class Position implements IPosition {
 	 */
 	@Override
 	public int hashCode() {
-		return Objects.hash(row, column, isOccupied, isHit);
+		return Objects.hash(row, column);
 	}
 
 	/**
@@ -234,6 +234,5 @@ public class Position implements IPosition {
 	@Override
 	public String toString() {
 		return (char) ('A' + row) + "" + (column + 1);
-//		return "Row = " + (char) ('A' + row) + ", Column = " + (column + 1);
 	}
 }

@@ -1,14 +1,9 @@
 # ⚓ Battleship 2.0
 
-## Integração Contínua (GitHub Actions)
+##  Link do vídeo de demonstração
+https://youtu.be/eRD_koZutco
 
-O repositório tem um workflow em `.github/workflows/maven.yml` que:
-- É executado em cada **push** (qualquer ramo) e em **pull requests** para `main`;
-- Instala o JDK 17 (Temurin);
-- Executa `mvn clean test`, correndo toda a bateria de testes JUnit.
 
-Estado do workflow:
-![Build] https://github.com/LETI-129797/Battleship2/blob/master/.github/workflows/maven-tests.yml
 
 ![Build Status](https://img.shields.io/badge/build-passing-brightgreen)
 ![Java Version](https://img.shields.io/badge/Java-17%2B-blue)
@@ -83,7 +78,7 @@ Hits are calculated based on the intersection of the shot vector and the ship's 
 
 ## 📚 Documentation
 
-You can access the generated Javadoc here:
+You can access the generated Javadoc here:l
 
 👉 [Battleship2 API Documentation](https://britoeabreu.github.io/Battleship2/)
 
