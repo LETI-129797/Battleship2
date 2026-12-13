@@ -42,8 +42,12 @@ jobs:
         run: mvn -B clean compile
 
       # 4. Execução dos testes unitários
+      - name: Install virtual display
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+
       - name: Run unit tests
-        run: mvn -B test
+        timeout-minutes: 5
+        run: xvfb-run -a mvn -B test
 
       # 5. Análise SonarQube Cloud e Quality Gate
       - name: SonarQube Cloud Analysis and Quality Gate
