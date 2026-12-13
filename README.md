@@ -1,8 +1,20 @@
 # ⚓ Battleship 2.0
 
+## 🌐 Disponibilização da aplicação na nuvem
+
+A aplicação foi disponibilizada publicamente através do SnapDeploy, utilizando a imagem Docker publicada no Docker Hub.
+
+**URL público:** [Aceder à aplicação](https://battleship-game-c3fb8.containers.snapdeploy.app)
+
+Após análise do código e dos logs de execução com o auxílio de um LLM (ChatGPT — GPT-6.2), confirmou-se que o contentor foi executado corretamente no SnapDeploy e que o servidor Spring Boot está acessível publicamente.
+
+O erro HTTP 404 apresentado ao aceder ao URL é um comportamento esperado, uma vez que a aplicação não possui uma interface web nem um endpoint associado à raiz do servidor (/).
+
+Assim, considera-se validado o alojamento e a acessibilidade pública do contentor, não tendo sido realizadas alterações à implementação original do jogo. A utilização efetiva do jogo através do navegador não foi validada.
+
+
 ##  Link do vídeo de demonstração
 https://youtu.be/eRD_koZutco
-
 
 
 ![Build Status](https://img.shields.io/badge/build-passing-brightgreen)
