@@ -1,0 +1,103 @@
+name: Complete CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  complete-pipeline:
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      # 1. Checkout do código
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      # 2. Verificação de dependências
+      - name: Verify dependencies
+        run: mvn -B dependency:resolve
+
+      # 3. Compilação do projeto
+      - name: Compile project
+        run: mvn -B clean compile
+
+      # 4. Execução dos testes unitários
+      - name: Run unit tests
+        run: mvn -B test
+
+      # 5. Análise SonarQube Cloud e Quality Gate
+      - name: SonarQube Cloud Analysis and Quality Gate
+        if: ${{ vars.SONAR_ENABLED == 'true' }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
+          SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
+        run: >
+          mvn -B sonar:sonar
+          "-Dsonar.projectKey=$SONAR_PROJECT_KEY"
+          "-Dsonar.organization=$SONAR_ORGANIZATION"
+          -Dsonar.host.url=https://sonarcloud.io
+          "-Dsonar.exclusions=docs/**"
+          -Dsonar.qualitygate.wait=true
+
+      # 6. Construção da imagem Docker
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        run: docker build -t leti129766/battleship-game:latest .
+
+      # 7. Publicação da imagem no Docker Hub
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Publish Docker image
+        run: docker push leti129766/battleship-game:latest
+
+      # 8. Atualização da documentação no GitHub Pages
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Backup custom homepage
+        run: cp docs/index.html "$RUNNER_TEMP/custom-index.html"
+
+      - name: Generate Maven documentation
+        run: mvn -B site
+
+      - name: Generate Javadoc
+        run: mvn -B javadoc:javadoc
+
+      - name: Restore custom homepage
+        run: cp "$RUNNER_TEMP/custom-index.html" docs/index.html
+
+      - name: Upload documentation artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
